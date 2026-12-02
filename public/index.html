@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUME — Складской учёт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">L</div>
+      <div class="brand-name">LUME</div>
+      <p class="muted">Система управления складом</p>
+      <form id="loginForm">
+        <label>Email<input name="email" type="email" value="admin@lume.kz" required></label>
+        <label>Пароль<input name="password" type="password" value="Admin123!" required></label>
+        <button class="primary full">Войти в систему <span>↗</span></button>
+      </form>
+      <p id="loginError" class="error"></p>
+      <p class="login-hint">Демо: admin@lume.kz / Admin123!</p>
+    </div>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark small">L</span><span>LUME</span></div>
+      <div class="side-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Обзор</button>
+      <button class="nav-item" data-page="products"><span>▤</span> Товары</button>
+      <button class="nav-item" data-page="movements"><span>↔</span> Движение склада</button>
+      <div class="sidebar-bottom">
+        <div class="profile"><div class="avatar">L</div><div><b id="sideName">Пользователь</b><small id="sideRole">Роль</small></div></div>
+        <button id="logoutBtn" class="logout">↪ Выйти</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">LUME / <span id="crumb">ОБЗОР</span></div><h1 id="pageTitle">Обзор склада</h1></div>
+        <div class="top-user"><span class="status-dot"></span><span id="topUser">Пользователь</span><span class="top-avatar">L</span></div>
+      </header>
+      <section id="dashboardPage" class="page">
+        <div class="welcome-row"><div><p class="muted">СИСТЕМА СКЛАДСКОГО УЧЁТА</p><h2>Добро пожаловать в LUME</h2><p class="muted">Контролируйте остатки и движение мебели в одном месте.</p></div><div class="date-chip" id="today"></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">Всего товаров</div><div class="stat-value" id="statProducts">—</div><div class="stat-foot">Номенклатурных позиций</div><span class="stat-icon">▤</span></article>
+          <article class="stat-card"><div class="stat-label">Единиц на складе</div><div class="stat-value" id="statUnits">—</div><div class="stat-foot">Суммарный остаток</div><span class="stat-icon">▦</span></article>
+          <article class="stat-card"><div class="stat-label">Низкий остаток</div><div class="stat-value gold" id="statLow">—</div><div class="stat-foot">Требуют внимания</div><span class="stat-icon">⌁</span></article>
+          <article class="stat-card"><div class="stat-label">Категории</div><div class="stat-value" id="statCategories">—</div><div class="stat-foot">Группы товаров</div><span class="stat-icon">◇</span></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Товары с низким остатком</h3><p class="muted">Позиции ниже минимального запаса</p></div><button class="text-btn" data-go="products">Все товары ↗</button></div><div id="lowStockList" class="table-wrap"></div></article>
+          <article class="panel activity-panel"><div class="panel-head"><div><h3>Последние операции</h3><p class="muted">Недавнее движение товаров</p></div></div><div id="recentList"></div></article>
+        </div>
+      </section>
+
+      <section id="productsPage" class="page hidden">
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Поиск по названию или артикулу"></div><select id="categoryFilter"><option value="">Все категории</option></select><button id="addProductBtn" class="primary admin-only">＋ Добавить товар</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>Каталог склада</h3><p class="muted">Актуальные позиции и количество на хранении</p></div><span class="count-pill" id="productCount">0 позиций</span></div><div id="productsTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="movementsPage" class="page hidden">
+        <div class="toolbar"><div><h2 class="section-title">Операции склада</h2><p class="muted">Фиксация поступления и выдачи мебели</p></div><button id="newMovementBtn" class="primary">＋ Новая операция</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>История движения</h3><p class="muted">Последние 100 операций</p></div></div><div id="movementTable" class="table-wrap"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="productModal" class="modal hidden"><div class="modal-card"><button class="close" data-close="productModal">×</button><p class="eyebrow">КАТАЛОГ / НОВАЯ ПОЗИЦИЯ</p><h2 id="productModalTitle">Добавить товар</h2><form id="productForm" class="form-grid">
+    <input type="hidden" name="id"><label class="span2">Название<input name="name" required></label><label>Артикул<input name="sku" required></label><label>Категория<select name="categoryId" required></select></label><label>Бренд<input name="brand"></label><label>Материал<input name="material"></label><label>Количество<input name="quantity" type="number" min="0" value="0" required></label><label>Мин. остаток<input name="minQuantity" type="number" min="0" value="3"></label><label>Цена, ₸<input name="price" type="number" min="0" step="0.01" required></label><label>Место хранения<input name="location" placeholder="A-01"></label><label class="span2">Описание<textarea name="description" rows="2"></textarea></label><label class="span2">Фотография<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="span2 modal-actions"><button type="button" class="secondary" data-close="productModal">Отмена</button><button class="primary">Сохранить</button></div>
+  </form></div></div>
+
+  <div id="movementModal" class="modal hidden"><div class="modal-card compact"><button class="close" data-close="movementModal">×</button><p class="eyebrow">СКЛАД / ОПЕРАЦИЯ</p><h2>Новое движение</h2><form id="movementForm"><label>Товар<select name="productId" required></select></label><label>Тип операции<select name="type"><option value="IN">Поступление</option><option value="OUT">Выдача со склада</option><option value="ADJUSTMENT">Установить остаток</option></select></label><label>Количество<input name="quantity" type="number" min="1" required></label><label>Комментарий<input name="note" placeholder="Накладная, заказ..."></label><div class="modal-actions"><button type="button" class="secondary" data-close="movementModal">Отмена</button><button class="primary">Провести операцию</button></div></form></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

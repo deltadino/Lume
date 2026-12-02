@@ -1,0 +1,11 @@
+const router = require("express").Router();
+const c = require("../controllers/productController");
+const { authenticate, allowRoles } = require("../middleware/auth");
+const upload = require("../middleware/upload");
+const asyncHandler = require("../utils/asyncHandler");
+router.use(authenticate);
+router.get("/", asyncHandler(c.list));
+router.post("/", allowRoles("ADMIN"), upload.single("image"), asyncHandler(c.create));
+router.put("/:id", allowRoles("ADMIN"), upload.single("image"), asyncHandler(c.update));
+router.delete("/:id", allowRoles("ADMIN"), asyncHandler(c.remove));
+module.exports = router;
