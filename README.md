@@ -11,18 +11,9 @@
 - API health-check, Helmet, CORS, rate limit, Jest/Supertest.
 
 ## Запуск
-1. Установить Node.js LTS и PostgreSQL.
-2. Создать БД `lume_db`.
-3. Скопировать `.env.example` в `.env` и указать DATABASE_URL и JWT_SECRET.
-4. Выполнить:
-   ```bash
-   npm install
-   npx prisma generate
-   npx prisma migrate dev --name init
-   npm run db:seed
-   npm run dev
-   ```
-5. Открыть http://localhost:3000
+1. Запустить pgadmin lume_db
+2. В Vs code ввести в Powershell npm run dev
+3. Открыть http://localhost:3000
 
 ## Демо-доступ
 - Администратор: `admin@lume.kz` / `Admin123!`
