@@ -1,6 +1,6 @@
 # LUME — складской учёт мебели
 
-Учебный проект ПМ 4: HTML/CSS/JavaScript + Node.js/Express + PostgreSQL/Prisma.
+Учебный проект ПМ 4: HTML/CSS/JavaScript + Node.js/Express + PostgreSQL
 
 ## Возможности
 - Роли ADMIN и EMPLOYEE, JWT-авторизация.
