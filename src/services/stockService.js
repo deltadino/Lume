@@ -1,6 +1,6 @@
 const prisma = require("../utils/prisma");
 
-async function move({ productId, type, quantity, note }, userId) {
+async function move({ productId, type, quantity, note, purchaseRequestId }, userId) {
   const amount = Number(quantity);
   if (!Number.isInteger(amount) || amount <= 0 || !["IN", "OUT", "ADJUSTMENT"].includes(type)) {
     const error = new Error("Некорректный тип или количество операции");
@@ -23,11 +23,25 @@ async function move({ productId, type, quantity, note }, userId) {
       error.status = 400;
       throw error;
     }
+    let request = null;
+    if (purchaseRequestId) {
+      request = await tx.purchaseRequest.findUnique({ where: { id: Number(purchaseRequestId) } });
+      if (!request || request.productId !== product.id || request.status !== "APPROVED" || type !== "IN") {
+        const error = new Error("Можно закрыть только одобренный запрос на этот товар операцией поступления");
+        error.status = 400;
+        throw error;
+      }
+    }
     await tx.product.update({ where: { id: product.id }, data: { quantity: next } });
-    return tx.stockMovement.create({ data: { productId: product.id, type, quantity: amount, note, userId }, include: { product: true, user: { select: { name: true } } } });
+    const movement = await tx.stockMovement.create({
+      data: { productId: product.id, type, quantity: amount, note, userId, ...(request ? { purchaseRequestId: request.id } : {}) },
+      include: { product: true, user: { select: { name: true } } }
+    });
+    if (request) await tx.purchaseRequest.update({ where: { id: request.id }, data: { status: "RECEIVED" } });
+    return movement;
   });
 }
 async function history() {
-  return prisma.stockMovement.findMany({ include: { product: true, user: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 100 });
+  return prisma.stockMovement.findMany({ include: { product: true, user: { select: { name: true } }, purchaseRequest: true }, orderBy: { createdAt: "desc" }, take: 100 });
 }
 module.exports = { move, history };
