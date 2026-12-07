@@ -30,7 +30,7 @@
       <div class="side-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <button class="nav-item active" data-page="dashboard"><span>▦</span> Обзор</button>
       <button class="nav-item" data-page="products"><span>▤</span> Товары</button>
-      <button class="nav-item" data-page="movements"><span>↔</span> Движение склада</button>
+      <button class="nav-item admin-only" data-page="movements"><span>↔</span> Движение склада</button>\n      <button class="nav-item request-access" data-page="requests"><span>⇧</span> Запросы на поступление</button>
       <div class="sidebar-bottom">
         <div class="profile"><div class="avatar">L</div><div><b id="sideName">Пользователь</b><small id="sideRole">Роль</small></div></div>
         <button id="logoutBtn" class="logout">↪ Выйти</button>
@@ -72,6 +72,7 @@
   </form></div></div>
 
   <div id="movementModal" class="modal hidden"><div class="modal-card compact"><button class="close" data-close="movementModal">×</button><p class="eyebrow">СКЛАД / ОПЕРАЦИЯ</p><h2>Новое движение</h2><form id="movementForm"><label>Товар<select name="productId" required></select></label><label>Тип операции<select name="type"><option value="IN">Поступление</option><option value="OUT">Выдача со склада</option><option value="ADJUSTMENT">Установить остаток</option></select></label><label>Количество<input name="quantity" type="number" min="1" required></label><label>Комментарий<input name="note" placeholder="Накладная, заказ..."></label><div class="modal-actions"><button type="button" class="secondary" data-close="movementModal">Отмена</button><button class="primary">Провести операцию</button></div></form></div></div>
+  <div id="requestModal" class="modal hidden"><div class="modal-card compact"><button class="close" data-close="requestModal">×</button><p class="eyebrow">ЗАКУПКА / НОВЫЙ ЗАПРОС</p><h2>Запрос на поступление</h2><form id="requestForm"><label>Товар<select name="productId" required></select></label><label>Количество<input name="quantity" type="number" min="1" required></label><label>Причина закупки<input name="reason" required placeholder="Например, заканчивается запас"></label><label>Комментарий<textarea name="comment" rows="2"></textarea></label><div class="modal-actions"><button type="button" class="secondary" data-close="requestModal">Отмена</button><button class="primary">Отправить запрос</button></div></form></div></div>
   <div id="toast" class="toast"></div>
   <script src="/app.js"></script>
 </body>
