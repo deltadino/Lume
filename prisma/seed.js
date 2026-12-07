@@ -3,10 +3,19 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../src/utils/prisma");
 
 async function main() {
-  const adminHash = await bcrypt.hash("Admin123!", 10);
-  const employeeHash = await bcrypt.hash("Employee123!", 10);
-  await prisma.user.upsert({ where: { email: "admin@lume.kz" }, update: {}, create: { name: "Администратор LUME", email: "admin@lume.kz", passwordHash: adminHash, role: "ADMIN" } });
-  await prisma.user.upsert({ where: { email: "employee@lume.kz" }, update: {}, create: { name: "Сотрудник склада", email: "employee@lume.kz", passwordHash: employeeHash, role: "EMPLOYEE" } });
+  const accounts = [
+    { name: "Администратор LUME", email: "admin@lume.kz", password: "Admin123!", role: "ADMIN" },
+    { name: "Сотрудник склада", email: "employee@lume.kz", password: "Employee123!", role: "EMPLOYEE" },
+    { name: "Пользователь LUME", email: "user@lume.kz", password: "User123!", role: "USER" }
+  ];
+  for (const account of accounts) {
+    const passwordHash = await bcrypt.hash(account.password, 10);
+    await prisma.user.upsert({
+      where: { email: account.email },
+      update: { role: account.role },
+      create: { name: account.name, email: account.email, passwordHash, role: account.role }
+    });
+  }
   const names = ["Диваны", "Столы", "Стулья", "Шкафы", "Кровати"];
   const categories = {};
   for (const name of names) categories[name] = await prisma.category.upsert({ where: { name }, update: {}, create: { name } });
