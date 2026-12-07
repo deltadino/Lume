@@ -98,7 +98,8 @@ function renderMovements() {
 function fillSelects() {
   $("#categoryFilter").innerHTML = `<option value="">Все категории</option>` + categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
   $("#productForm select[name=categoryId]").innerHTML = categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
-  $("#movementForm select[name=productId]").innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} — ${p.quantity} шт.</option>`).join("");\n  $("#requestForm select[name=productId]").innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} — ${p.quantity} шт.</option>`).join("");
+  $("#movementForm select[name=productId]").innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} — ${p.quantity} шт.</option>`).join("");
+  $("#requestForm select[name=productId]").innerHTML = products.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} — ${p.quantity} шт.</option>`).join("");
 }
 function navigate(page) {
   document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
@@ -145,7 +146,8 @@ $("#logoutBtn").addEventListener("click",logout);
 $("#productForm").addEventListener("submit",saveProduct);
 $("#movementForm").addEventListener("submit",saveMovement);
 $("#addProductBtn").addEventListener("click",()=>{ $("#productForm").reset(); $("#productForm").elements.id.value=""; $("#productModalTitle").textContent="Добавить товар"; showModal("productModal"); });
-$("#newMovementBtn").addEventListener("click",()=>showModal("movementModal"));\n$("#newRequestBtn").addEventListener("click",()=>showModal("requestModal"));
+$("#newMovementBtn").addEventListener("click",()=>showModal("movementModal"));
+$("#newRequestBtn").addEventListener("click",()=>showModal("requestModal"));
 $("#requestForm").addEventListener("submit",submitPurchaseRequest);
 $("#searchInput").addEventListener("input",renderProducts);
 $("#categoryFilter").addEventListener("change",renderProducts);
