@@ -43,8 +43,8 @@ async function startApp() {
     currentUser = await api("/auth/me");
     $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
     $("#sideName").textContent = currentUser.name; $("#topUser").textContent = currentUser.name;
-    $("#sideRole").textContent = currentUser.role === "ADMIN" ? "Администратор" : "Сотрудник";
-    document.body.classList.toggle("is-admin", currentUser.role === "ADMIN");
+    $("#sideRole").textContent = ({ ADMIN:"Администратор", EMPLOYEE:"Сотрудник", USER:"Пользователь" })[currentUser.role] || currentUser.role;
+    document.body.classList.toggle("is-admin", currentUser.role === "ADMIN");\n    document.body.classList.toggle("is-employee", currentUser.role === "EMPLOYEE");\n    document.body.classList.toggle("is-user", currentUser.role === "USER");
     $("#today").textContent = new Date().toLocaleDateString("ru-RU", { day:"numeric", month:"long", year:"numeric" });
     await refresh();
   } catch { logout(); }
@@ -102,7 +102,7 @@ function navigate(page) {
   document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));
   $("#" + page + "Page").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
-  const titles={dashboard:"Обзор склада",products:"Товары",movements:"Движение склада"};
+  const titles={dashboard:"Обзор склада",products:"Товары",movements:"Движение склада",requests:"Запросы на поступление"};\n  if(page === "requests") loadPurchaseRequests();
   $("#pageTitle").textContent=titles[page]; $("#crumb").textContent=titles[page].toUpperCase();
 }
 function editProduct(id) {
@@ -131,7 +131,7 @@ async function saveMovement(event) {
 document.addEventListener("click", async event=>{
   const nav=event.target.closest("[data-page]"); if(nav) navigate(nav.dataset.page);
   const go=event.target.closest("[data-go]"); if(go) navigate(go.dataset.go);
-  const close=event.target.closest("[data-close]"); if(close) closeModal(close.dataset.close);
+  const close=event.target.closest("[data-close]"); if(close) closeModal(close.dataset.close);\n  const review=event.target.closest(".review-request"); if(review) reviewPurchaseRequest(review.dataset.id, review.dataset.status);
   const edit=event.target.closest(".edit-product"); if(edit) editProduct(edit.dataset.id);
   const del=event.target.closest(".delete-product");
   if(del && confirm("Удалить этот товар?")) { try { await api(`/products/${del.dataset.id}`,{method:"DELETE"}); toast("Товар удалён"); await refresh(); } catch(e){toast(e.message);} }
@@ -141,7 +141,39 @@ $("#logoutBtn").addEventListener("click",logout);
 $("#productForm").addEventListener("submit",saveProduct);
 $("#movementForm").addEventListener("submit",saveMovement);
 $("#addProductBtn").addEventListener("click",()=>{ $("#productForm").reset(); $("#productForm").elements.id.value=""; $("#productModalTitle").textContent="Добавить товар"; showModal("productModal"); });
-$("#newMovementBtn").addEventListener("click",()=>showModal("movementModal"));
+$("#newMovementBtn").addEventListener("click",()=>showModal("movementModal"));\n$("#requestForm").addEventListener("submit",submitPurchaseRequest);
 $("#searchInput").addEventListener("input",renderProducts);
 $("#categoryFilter").addEventListener("change",renderProducts);
 startApp();
+
+async function loadPurchaseRequests() {
+  const items = await api("/purchase-requests");
+  const admin = currentUser.role === "ADMIN";
+  const rows = items.map(r => [
+    escapeHtml(r.product.name),
+    r.quantity + " шт.",
+    escapeHtml(r.reason),
+    escapeHtml(r.requester.name),
+    `<span class="pill">${({PENDING:"Ожидает",APPROVED:"Одобрен",REJECTED:"Отклонён",RECEIVED:"Поступил"})[r.status]}</span>`,
+    admin && r.status === "PENDING" ? `<button class="text-btn review-request" data-id="${r.id}" data-status="APPROVED">Одобрить</button> <button class="text-btn review-request" data-id="${r.id}" data-status="REJECTED">Отклонить</button>` : "—"
+  ]);
+  $("#purchaseRequestTable").innerHTML = rows.length ? table(["ТОВАР","КОЛИЧЕСТВО","ПРИЧИНА","АВТОР","СТАТУС","РЕШЕНИЕ"], rows) : '<p class="muted">Запросов пока нет.</p>';
+}
+async function submitPurchaseRequest(event) {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    await api("/purchase-requests", { method:"POST", body:JSON.stringify({
+      productId: form.get("productId"), quantity: form.get("quantity"),
+      reason: form.get("reason"), comment: form.get("comment")
+    })});
+    closeModal("requestModal"); event.target.reset(); toast("Запрос отправлен администрации"); await loadPurchaseRequests();
+  } catch(error) { toast(error.message); }
+}
+async function reviewPurchaseRequest(id, status) {
+  const comment = prompt("Комментарий администрации (необязательно):") || "";
+  try {
+    await api(`/purchase-requests/${id}/review`, { method:"PATCH", body:JSON.stringify({status, comment}) });
+    toast(status === "APPROVED" ? "Запрос одобрен" : "Запрос отклонён"); await loadPurchaseRequests();
+  } catch(error) { toast(error.message); }
+}
