@@ -10,6 +10,9 @@
 - Загрузка JPG/PNG/WEBP до 3 МБ.
 - API health-check, Helmet, CORS, rate limit, Jest/Supertest.
 
+## Начальный каталог мебели
+При выполнении `npm run db:seed` добавляются 10 моделей: Rolf Benz ELVA, Rolf Benz 50, COR Conseta, COR Mell, Brühl Moule, Himolla 9687, Himolla 7804 S-LOUNGER, Freifrau Leya, Musterring MR LUCIA и Musterring NAVARRA. Категории создаются автоматически. Начальный остаток новых позиций — 0 шт., минимальный остаток — 1 шт.; фотографии не добавляются, их можно загрузить через интерфейс администратора. Цены в каталоге указаны в тенге и рассчитаны из ориентировочных цен в евро по курсу 1 EUR = 495,60 KZT (официальный курс НБК на 07.12.2026), с округлением до 1 000 ₸. Это демонстрационные ориентиры, а не коммерческое предложение.
+
 ## Запуск
 1. Запустить pgadmin lume_db
 2. В Vs code ввести в Powershell npm run dev
