@@ -71,6 +71,14 @@ async function cancelMovementTx(tx, movementId, adminId, reason) {
   if (movement.purchaseRequestId && movement.purchaseRequest?.status === "RECEIVED") {
     await tx.purchaseRequest.update({ where: { id: movement.purchaseRequestId }, data: { status: "APPROVED" } });
   }
+  await tx.operationCancellationRequest.updateMany({
+    where: { movementId: movement.id, status: "PENDING" },
+    data: {
+      status: "APPROVED",
+      reviewerId: adminId,
+      reviewComment: reason ? String(reason).trim() : "Операция отменена администратором"
+    }
+  });
   return cancelled;
 }
 
@@ -135,10 +143,18 @@ async function reviewCancellationRequest(id, status, reviewerId, reviewComment) 
     if (request.status !== "PENDING") fail("Этот запрос уже рассмотрен");
     if (status === "APPROVED") {
       await cancelMovementTx(tx, request.movementId, reviewerId, reviewComment || request.comment);
+    } else {
+      await tx.operationCancellationRequest.update({
+        where: { id: request.id },
+        data: {
+          status,
+          reviewerId,
+          reviewComment: reviewComment ? String(reviewComment).trim() : null
+        }
+      });
     }
-    return tx.operationCancellationRequest.update({
+    return tx.operationCancellationRequest.findUnique({
       where: { id: request.id },
-      data: { status, reviewerId, reviewComment: reviewComment ? String(reviewComment).trim() : null },
       include: {
         movement: { include: { product: true } },
         requester: { select: { name: true } },

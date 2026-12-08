@@ -4,7 +4,7 @@ const { authenticate, allowRoles } = require("../middleware/auth");
 const asyncHandler = require("../utils/asyncHandler");
 
 router.use(authenticate);
-router.get("/", asyncHandler(c.list));
+router.get("/", allowRoles("ADMIN", "EMPLOYEE"), asyncHandler(c.list));
 router.post("/", allowRoles("ADMIN", "EMPLOYEE"), asyncHandler(c.create));
 router.patch("/:id/review", allowRoles("ADMIN"), asyncHandler(c.review));
 module.exports = router;
