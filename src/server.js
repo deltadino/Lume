@@ -5,7 +5,6 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const morgan = require("morgan");
 const path = require("path");
-const prisma = require("./utils/prisma");
 const { notFound, errorHandler } = require("./middleware/error");
 
 const app = express();
@@ -20,11 +19,10 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", service: "LUME API
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/stock", require("./routes/stockRoutes"));
+app.use("/api/purchase-requests", require("./routes/purchaseRequestRoutes"));
 app.use(notFound);
 app.use(errorHandler);
 
 const port = process.env.PORT || 3000;
-if (require.main === module) {
-  app.listen(port, () => console.log(`LUME запущен: http://localhost:${port}`));
-}
+if (require.main === module) app.listen(port, () => console.log(`LUME запущен: http://localhost:${port}`));
 module.exports = app;

@@ -6,11 +6,15 @@ function errorHandler(err, req, res, next) {
   console.error("LUME ERROR:", err);
 
   if (err.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({ message: "Фотография должна быть не больше 3 МБ" });
+    return res.status(400).json({
+      message: "Фотография должна быть не больше 3 МБ"
+    });
   }
 
   if (err.name === "MulterError") {
-    return res.status(400).json({ message: "Ошибка загрузки фотографии: " + err.message });
+    return res.status(400).json({
+      message: "Ошибка загрузки фотографии: " + err.message
+    });
   }
 
   if (err.message === "Разрешены только JPG, PNG и WEBP") {
@@ -18,8 +22,11 @@ function errorHandler(err, req, res, next) {
   }
 
   const status = err.status || 500;
+
   res.status(status).json({
-    message: status === 500 ? "Внутренняя ошибка сервера" : err.message
+    message: status === 500
+      ? "Внутренняя ошибка сервера"
+      : err.message
   });
 }
 

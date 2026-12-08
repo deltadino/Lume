@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   ADMIN
   EMPLOYEE
+  USER
 }
 
 enum MovementType {
@@ -18,49 +19,117 @@ enum MovementType {
   ADJUSTMENT
 }
 
+enum MovementStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum PurchaseRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RECEIVED
+}
+
+enum CancellationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(EMPLOYEE)
-  createdAt    DateTime @default(now())
-  movements    StockMovement[]
+  id                         Int                         @id @default(autoincrement())
+  name                       String
+  email                      String                      @unique
+  passwordHash               String
+  role                       Role                        @default(USER)
+  createdAt                  DateTime                    @default(now())
+  movements                  StockMovement[]             @relation("MovementCreator")
+  cancelledMovements         StockMovement[]             @relation("MovementCanceller")
+  purchaseRequests           PurchaseRequest[]           @relation("RequestCreator")
+  reviewedRequests           PurchaseRequest[]           @relation("RequestReviewer")
+  cancellationRequests       OperationCancellationRequest[] @relation("CancellationRequester")
+  reviewedCancellationRequests OperationCancellationRequest[] @relation("CancellationReviewer")
 }
 
 model Category {
-  id        Int       @id @default(autoincrement())
-  name      String    @unique
-  products  Product[]
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
 }
 
 model Product {
-  id          Int       @id @default(autoincrement())
-  sku         String    @unique
+  id          Int               @id @default(autoincrement())
+  sku         String            @unique
   name        String
   description String?
   brand       String?
   material    String?
   location    String?
   image       String?
-  quantity    Int       @default(0)
-  minQuantity Int       @default(3)
-  price       Decimal   @db.Decimal(12, 2)
+  quantity    Int               @default(0)
+  minQuantity Int               @default(3)
+  price       Decimal           @db.Decimal(12, 2)
   categoryId  Int
-  category    Category  @relation(fields: [categoryId], references: [id])
-  movements  StockMovement[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  category    Category          @relation(fields: [categoryId], references: [id])
+  movements   StockMovement[]
+  requests    PurchaseRequest[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 }
 
 model StockMovement {
-  id        Int          @id @default(autoincrement())
-  type      MovementType
-  quantity  Int
-  note      String?
-  productId Int
-  product   Product      @relation(fields: [productId], references: [id])
-  userId    Int
-  user      User         @relation(fields: [userId], references: [id])
-  createdAt DateTime     @default(now())
+  id                Int                         @id @default(autoincrement())
+  type              MovementType
+  quantity          Int
+  quantityBefore    Int?
+  status            MovementStatus             @default(ACTIVE)
+  note              String?
+  cancellationNote  String?
+  cancelledAt       DateTime?
+  productId         Int
+  product           Product                     @relation(fields: [productId], references: [id])
+  userId            Int
+  user              User                        @relation("MovementCreator", fields: [userId], references: [id])
+  cancelledById     Int?
+  cancelledBy       User?                       @relation("MovementCanceller", fields: [cancelledById], references: [id])
+  purchaseRequestId Int?
+  purchaseRequest   PurchaseRequest?            @relation(fields: [purchaseRequestId], references: [id])
+  cancellationRequests OperationCancellationRequest[]
+  createdAt         DateTime                    @default(now())
+}
+
+model PurchaseRequest {
+  id          Int                   @id @default(autoincrement())
+  quantity    Int
+  reason      String
+  comment     String?
+  status      PurchaseRequestStatus @default(PENDING)
+  productId   Int
+  product     Product               @relation(fields: [productId], references: [id])
+  requesterId Int
+  requester   User                  @relation("RequestCreator", fields: [requesterId], references: [id])
+  reviewerId  Int?
+  reviewer    User?                 @relation("RequestReviewer", fields: [reviewerId], references: [id])
+  movements   StockMovement[]
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+}
+
+model OperationCancellationRequest {
+  id          Int                       @id @default(autoincrement())
+  movementId  Int
+  movement    StockMovement             @relation(fields: [movementId], references: [id], onDelete: Restrict)
+  requesterId Int
+  requester   User                      @relation("CancellationRequester", fields: [requesterId], references: [id])
+  comment     String
+  status      CancellationRequestStatus @default(PENDING)
+  reviewerId  Int?
+  reviewer    User?                     @relation("CancellationReviewer", fields: [reviewerId], references: [id])
+  reviewComment String?
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([requesterId, createdAt])
 }
