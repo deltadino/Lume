@@ -19,6 +19,7 @@
         <label>Пароль<input name="password" type="password" value="Admin123!" required></label>
         <button class="primary full">Войти в систему <span>↗</span></button>
       </form>
+      <button id="guestLoginBtn" class="secondary full guest-login">Зайти как гость</button>
       <p id="loginError" class="error"></p>
       <p class="login-hint">Демо: admin@lume.kz / Admin123!</p>
     </div>
@@ -30,7 +31,8 @@
       <div class="side-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <button class="nav-item active" data-page="dashboard"><span>▦</span> Обзор</button>
       <button class="nav-item" data-page="products"><span>▤</span> Товары</button>
-      <button class="nav-item admin-only" data-page="movements"><span>↔</span> Движение склада</button>\n      <button class="nav-item request-access" data-page="requests"><span>⇧</span> Запросы на поступление</button>
+      <button class="nav-item movement-access" data-page="movements"><span>↔</span> Движение склада</button>
+      <button class="nav-item request-access" data-page="requests"><span>⇧</span> Запросы и отмены</button>
       <div class="sidebar-bottom">
         <div class="profile"><div class="avatar">L</div><div><b id="sideName">Пользователь</b><small id="sideRole">Роль</small></div></div>
         <button id="logoutBtn" class="logout">↪ Выйти</button>
@@ -61,8 +63,14 @@
       </section>
 
       <section id="movementsPage" class="page hidden">
-        <div class="toolbar"><div><h2 class="section-title">Операции склада</h2><p class="muted">Фиксация поступления и выдачи мебели</p></div><button id="newMovementBtn" class="primary">＋ Новая операция</button></div>
-        <div class="panel"><div class="panel-head"><div><h3>История движения</h3><p class="muted">Последние 100 операций</p></div></div><div id="movementTable" class="table-wrap"></div></div>
+        <div class="toolbar"><div><h2 class="section-title">Операции склада</h2><p class="muted">История движений и запросы на отмену</p></div><button id="newMovementBtn" class="primary admin-only">＋ Новая операция</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>История движения</h3><p class="muted">Администратор видит все операции, сотрудник — свои</p></div></div><div id="movementTable" class="table-wrap"></div></div>
+      </section>
+
+      <section id="requestsPage" class="page hidden">
+        <div class="toolbar"><div><h2 class="section-title">Запросы</h2><p class="muted">Заявки на поступление и отмену складских операций</p></div><button id="newRequestBtn" class="primary employee-only">＋ Запрос на поступление</button></div>
+        <div class="panel"><div class="panel-head"><div><h3>Запросы на поступление</h3><p class="muted">Одобрение заявки не меняет остаток до фактического поступления</p></div></div><div id="purchaseRequestTable" class="table-wrap"></div></div>
+        <div class="panel"><div class="panel-head"><div><h3>Запросы на отмену операций</h3><p class="muted">Сотрудник отправляет комментарий, администратор принимает решение</p></div></div><div id="cancellationRequestTable" class="table-wrap"></div></div>
       </section>
     </main>
   </div>

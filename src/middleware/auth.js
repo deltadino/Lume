@@ -7,7 +7,14 @@ async function authenticate(req, res, next) {
   if (!token) return res.status(401).json({ message: "Требуется авторизация" });
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({ where: { id: payload.id }, select: { id: true, name: true, email: true, role: true } });
+    if (payload.role === "GUEST") {
+      req.user = { id: null, name: "Гость", email: null, role: "GUEST" };
+      return next();
+    }
+    const user = await prisma.user.findUnique({
+      where: { id: payload.id },
+      select: { id: true, name: true, email: true, role: true }
+    });
     if (!user) return res.status(401).json({ message: "Пользователь не найден" });
     req.user = user;
     next();
